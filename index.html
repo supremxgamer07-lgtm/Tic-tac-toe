@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Tic Tac Toe</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#0f0c29;
+    background: linear-gradient(to bottom,#0f0c29,#24243e,#302b63);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+}
+
+.container{
+    width:100%;
+    max-width:400px;
+    text-align:center;
+}
+
+button{
+    padding:15px 30px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#00f5ff;
+    color:#000;
+    cursor:pointer;
+    box-shadow:0 0 15px #00f5ff;
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+.hidden{
+    display:none;
+}
+
+.board{
+    margin-top:20px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:5px;
+}
+
+.cell{
+    width:100%;
+    aspect-ratio:1/1;
+    background:#111;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:60px;
+    cursor:pointer;
+    border:2px solid #00f5ff;
+    box-shadow:0 0 10px #00f5ff inset;
+}
+
+.cell.x{
+    color:#ff2e63;
+    text-shadow:0 0 15px #ff2e63;
+}
+
+.cell.o{
+    color:#00f5ff;
+    text-shadow:0 0 15px #00f5ff;
+}
+
+.status{
+    margin-top:15px;
+    font-size:18px;
+}
+
+.reset{
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="home">
+        <h1 style="margin-bottom:20px;">TIC TAC TOE</h1>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <div id="game" class="hidden">
+        <h2>Player (O) vs AI (X)</h2>
+        <div class="board" id="board"></div>
+        <div class="status" id="status"></div>
+        <button class="reset" onclick="resetGame()">Restart</button>
+    </div>
+
+</div>
+
+<script>
+
+let board = ["","","","","","","","",""];
+let gameActive = true;
+
+const winPatterns = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+
+function startGame(){
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    createBoard();
+}
+
+function createBoard(){
+    const boardDiv = document.getElementById("board");
+    boardDiv.innerHTML = "";
+    board = ["","","","","","","","",""];
+    gameActive = true;
+    document.getElementById("status").innerText = "Your Turn";
+
+    for(let i=0;i<9;i++){
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handlePlayerMove);
+        boardDiv.appendChild(cell);
+    }
+}
+
+function handlePlayerMove(e){
+    const index = e.target.dataset.index;
+
+    if(board[index] !== "" || !gameActive) return;
+
+    makeMove(index,"O");
+    if(checkWin("O")){
+        endGame("You Win!");
+        return;
+    }
+
+    if(!board.includes("")){
+        endGame("Draw!");
+        return;
+    }
+
+    setTimeout(aiMove,500);
+}
+
+function aiMove(){
+    let empty = board.map((v,i)=> v===""?i:null).filter(v=>v!==null);
+    if(empty.length===0) return;
+
+    let randomIndex = empty[Math.floor(Math.random()*empty.length)];
+    makeMove(randomIndex,"X");
+
+    if(checkWin("X")){
+        endGame("AI Wins!");
+        return;
+    }
+
+    if(!board.includes("")){
+        endGame("Draw!");
+    }
+}
+
+function makeMove(index,player){
+    board[index]=player;
+    const cell = document.querySelectorAll(".cell")[index];
+    cell.innerText = player;
+    cell.classList.add(player.toLowerCase());
+}
+
+function checkWin(player){
+    return winPatterns.some(pattern=>{
+        return pattern.every(index=> board[index]===player);
+    });
+}
+
+function endGame(message){
+    gameActive=false;
+    document.getElementById("status").innerText = message;
+}
+
+function resetGame(){
+    createBoard();
+}
+
+</script>
+
+</body>
+</html>
